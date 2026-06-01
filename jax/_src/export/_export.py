@@ -127,7 +127,7 @@ class DisabledSafetyCheck:
     return hash(self._impl)
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, slots=True)
 class Exported:
   """A JAX function lowered to StableHLO.
 
