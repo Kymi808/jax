@@ -1560,29 +1560,19 @@ class FlatTree:
     # a FlatTree version of list.filter. Unlike the latter, it keeps
     # the filtered-out data in the pytree structure, so that it can
     # be reinstantiated with `unfilter`.
-    xs = self.vals
-    tree = self.tree
-    statics = self.statics
-    keep_mask = [f(x) for x in xs]
-    rejected, kept = partition_list(keep_mask, xs)
-    return FlatTree.flatten_list(kept).with_aux((tree, statics, keep_mask, rejected))
+    return self.filter_with_mask(map(f, self))
 
   def filter_with_mask(self, mask):
-    # a FlatTree version of list.filter. Unlike the latter, it keeps
-    # the filtered-out data in the pytree structure, so that it can
-    # be reinstantiated with `unfilter`.
-    xs = self.vals
-    tree = self.tree
-    statics = self.statics
+    xs = list(self)
+    ft = self.map(lambda _: None)
     keep_mask = list(mask)
     rejected, kept = partition_list(keep_mask, xs)
-    return FlatTree.flatten_list(kept).with_aux((tree, statics, keep_mask, rejected))
+    return FlatTree.flatten_list(kept).with_aux((ft, keep_mask, rejected))
 
   def unfilter(self):
-    kept_ft, (tree, statics, keep_mask, rejected) = self.unpack_aux()
+    kept_ft, (ft, keep_mask, rejected) = self.unpack_aux()
     kept_list = kept_ft.unflatten()
-    xs = merge_lists(keep_mask, rejected, kept_list)
-    return FlatTree(xs, tree, statics)
+    return ft.update(merge_lists(keep_mask, rejected, kept_list))
 
   def enumerate(self):
     idxs = it.count()

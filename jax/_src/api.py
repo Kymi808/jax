@@ -542,7 +542,8 @@ def value_and_grad(fun: Callable, argnums: int | Sequence[int] = 0,
     tree_map(partial(_check_output_dtype_grad, holomorphic), ans)
     g = vjp_py(lax_internal._one_vjp(ans))
     g = g[0] if isinstance(argnums, int) else g
-    return (ans, *maybe_aux), g
+    ans_aux = (ans, *maybe_aux) if has_aux else ans
+    return ans_aux, g
 
   return value_and_grad_f
 

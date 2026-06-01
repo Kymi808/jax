@@ -320,6 +320,9 @@ def direct_linearize(traceable, primals_ft, *, has_aux, is_vjp, dbg):
       ans = traceable(*tracers.unflatten())
       auxs = ()
       if has_aux:
+        if not isinstance(ans, (list, tuple)) or len(ans) != 2:
+          raise TypeError("expected function with aux output to return a two-element "
+                          f"tuple, but got type {type(ans)} with value {ans!r}")
         ans, aux = ans
         auxs = (aux,)
       out_primals, out_tangents = ft.flatten(ans).map(
