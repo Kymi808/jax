@@ -487,7 +487,7 @@ def nonblocking_save(data: PyTreeT, directory: str | PathLike[str], *,
   fut = utils.PyTreeFuture(_serialization_executor.submit(
       save, data, directory, overwrite=overwrite, ts_specs=ts_specs))
   # construct a nice looking pytree representing the nodes being read
-  fut.pytree = jax.tree.map(lambda x: jax.ShapeDtypeStruct(x.shape, x.dtype)
+  fut.pytree = jax.tree.map(lambda x: jax.ShapeDtypeStruct.like(x)
                             if _is_array_like(x) else x, data)
   return fut
 

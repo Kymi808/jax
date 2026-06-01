@@ -540,8 +540,8 @@ def _bcsr_dot_general_abstract_eval(lhs_data, lhs_indices, lhs_indptr, rhs, *,
     partial(lax.dot_general,
             dimension_numbers=dimension_numbers,
             preferred_element_type=preferred_element_type),
-    jax.ShapeDtypeStruct(lhs_spinfo.shape, lhs_data.dtype),
-    jax.ShapeDtypeStruct(rhs.shape, rhs.dtype))
+    jax.ShapeDtypeStruct.like(lhs_spinfo),
+    jax.ShapeDtypeStruct.like(rhs))
 
   if lhs_batch and max(lhs_batch) >= props.n_batch:
     raise NotImplementedError(

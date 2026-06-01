@@ -1058,7 +1058,7 @@ class UserPytreeAPITest(UserAPITestCase):
     tree_save(data, path)
     pytreedef = tree_load_pytreedef(path)
     expected_pytreedef = jax.tree.map(
-        lambda x: jax.ShapeDtypeStruct(x.shape, x.dtype), data)
+        lambda x: jax.ShapeDtypeStruct.like(x), data)
     self.assertPyTreeEqual(pytreedef, expected_pytreedef)
 
   @parameterized.product(data=[

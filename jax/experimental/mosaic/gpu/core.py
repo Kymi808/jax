@@ -996,9 +996,9 @@ def _kernel_to_module(
   if kernel_name is None:
     kernel_name = jax_util.fun_name(body, "anonymous")
 
-  inout_shape = jax.tree.map(lambda x: jax.ShapeDtypeStruct(x.shape, x.dtype),
+  inout_shape = jax.tree.map(lambda x: jax.ShapeDtypeStruct.like(x),
                              inout_shape)
-  out_shape = jax.tree.map(lambda x: jax.ShapeDtypeStruct(x.shape, x.dtype),
+  out_shape = jax.tree.map(lambda x: jax.ShapeDtypeStruct.like(x),
                            out_shape)
   module, out_shape, unwrap_output_tuple, launch_ctx = (
       _lower_as_gpu_kernel(

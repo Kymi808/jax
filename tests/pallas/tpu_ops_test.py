@@ -274,7 +274,7 @@ class OpsTest(ptu.PallasTPUTest):
     def body(x_ref, o_ref):
       o_ref[...] = lax.convert_element_type(x_ref[...], to_dtype)
 
-    out = jax.ShapeDtypeStruct(x.shape, to_dtype)
+    out = jax.ShapeDtypeStruct.like(x)
     expected = x.astype(to_dtype)
     result = self.pallas_call(body, out_shape=out)(x)
     np.testing.assert_array_equal(result, expected)
@@ -801,7 +801,7 @@ class OpsTest(ptu.PallasTPUTest):
 
     result = pl.pallas_call(
         kernel,
-        out_shape=jax.ShapeDtypeStruct(x.shape, target_dtype),
+        out_shape=jax.ShapeDtypeStruct.like(x),
     )(x, bits)
 
     int_dtype = getattr(jnp, f"uint{dtypes.itemsize_bits(target_dtype)}")
@@ -996,7 +996,7 @@ class OpsTest(ptu.PallasTPUTest):
 
     @functools.partial(
       self.pallas_call,
-      out_shape=jax.ShapeDtypeStruct(x.shape, x.dtype),
+      out_shape=jax.ShapeDtypeStruct.like(x),
     )
     def kernel(x_ref, out_ref):
       out_ref[...] = jax.scipy.special.erf(x_ref[...])

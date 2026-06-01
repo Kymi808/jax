@@ -29,8 +29,7 @@ import operator
 import re
 import threading
 import types
-from typing import (Any, ClassVar, Generic, NamedTuple, TypeVar, final,
-                    overload, Union, TYPE_CHECKING, Literal as Literal_)
+from typing import Any, ClassVar, Generic, Literal as Literal_, NamedTuple, Self, TYPE_CHECKING, TypeVar, Union, final, overload
 import warnings
 import weakref
 
@@ -62,7 +61,7 @@ from jax._src.layout import Format, AutoLayoutSingleton
 from jax._src.lib import _jax
 from jax._src.lib import xla_client
 from jax._src import traceback_util
-from jax._src.typing import Array, ArrayLike, DimSize, Shape
+from jax._src.typing import Array, ArrayLike, DimSize, DuckTypedArray, Shape
 from jax._src import xla_metadata_lib
 
 traceback_util.register_exclusion(__file__)
@@ -3772,6 +3771,11 @@ class ShapeDtypeStruct:
   weak_type: Any
   manual_axis_type: Any
   is_ref: Any
+
+  @classmethod
+  def like(cls, a: DuckTypedArray) -> Self:
+    """Create a ShapeDtypeStruct like the given array-like object."""
+    return cls(a.shape, a.dtype)
 
   def __init__(self, shape, dtype, *, sharding=None, weak_type=False,
                manual_axis_type=None, is_ref=False):

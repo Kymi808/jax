@@ -1810,8 +1810,8 @@ class TCGen05Test(TestCase, jtu.CudaArchSpecificTest):
           lhs_smem_shape[1], lhs_smem_shape[0], *lhs_smem_shape[2:]
       )
     scratch_shape = [
-        jax.ShapeDtypeStruct(lhs_smem_shape, in_jax_dtype),
-        jax.ShapeDtypeStruct(rhs_smem_shape, in_jax_dtype),
+        jax.ShapeDtypeStruct.like(lhs_smem),
+        jax.ShapeDtypeStruct.like(rhs_smem),
         mgpu.TMABarrier(2),
         mgpu.Barrier(1),
         mgpu.TMEM((m, n), out_jax_dtype),
@@ -4723,7 +4723,7 @@ class FragmentedArrayTest(TestCase):
         (1, 1, 1),
         (128, 1, 1),
         (),
-        jax.ShapeDtypeStruct(shape=shape, dtype=dtype),
+        jax.ShapeDtypeStruct.like(shape),
         jax.ShapeDtypeStruct(shape=mgpu.tile_shape(shape, tiling), dtype=dtype),
     )()
     expected = jnp.tril(iota) + jnp.triu(jnp.ones(shape), k=1) * cst
@@ -7643,7 +7643,7 @@ class MosaicGpuDialectTCGen05Test(TestCase, jtu.JaxTestCase, jtu.CudaArchSpecifi
     scratch_shape = [
         jax.ShapeDtypeStruct(a_shape, ab_type),
         jax.ShapeDtypeStruct(b_shape, ab_type),
-        jax.ShapeDtypeStruct(meta_shape, sparse_meta_dtype),
+        jax.ShapeDtypeStruct.like(meta),
         core.TMABarrier(1),
         mgpu.Barrier(1, orders_tensor_core=True),
         mgpu.TMEM(acc_shape, acc_type),
@@ -7657,7 +7657,7 @@ class MosaicGpuDialectTCGen05Test(TestCase, jtu.JaxTestCase, jtu.CudaArchSpecifi
         in_shape=(
             jax.ShapeDtypeStruct(a_shape, ab_type),
             jax.ShapeDtypeStruct(b_shape, ab_type),
-            jax.ShapeDtypeStruct(meta_shape, sparse_meta_dtype),
+            jax.ShapeDtypeStruct.like(meta),
         ),
         out_shape=jax.ShapeDtypeStruct(acc_shape, acc_type),
         smem_scratch_shape=scratch_shape,

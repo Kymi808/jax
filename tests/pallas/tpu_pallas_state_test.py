@@ -123,7 +123,7 @@ class PallasCallStatefulTest(jtu.JaxTestCase):
           in_specs=[pl.BlockSpec(memory_space=pl.ANY)],
           out_specs=pl.BlockSpec(memory_space=pl.ANY),
           scratch_shapes=[pltpu.SemaphoreType.DMA],
-          out_shape=jax.ShapeDtypeStruct(x_ref.shape, x_ref.dtype),
+          out_shape=jax.ShapeDtypeStruct.like(x_ref),
           input_output_aliases={0: 0},
       )(x_ref[...])
       o_ref[...] = x

@@ -743,8 +743,8 @@ def _bcoo_dot_general_impl(lhs_data, lhs_indices, rhs, *, dimension_numbers,
 def _bcoo_dot_general_abstract_eval(lhs_data, lhs_indices, rhs, *, dimension_numbers,
                                     preferred_element_type, lhs_spinfo: SparseInfo):
   out_aval = jax.jit(lax.dot_general, static_argnames=("dimension_numbers", "preferred_element_type")).eval_shape(
-          jax.ShapeDtypeStruct(lhs_spinfo.shape, lhs_data.dtype),
-          jax.ShapeDtypeStruct(rhs.shape, rhs.dtype),
+          jax.ShapeDtypeStruct.like(lhs_spinfo),
+          jax.ShapeDtypeStruct.like(rhs),
           dimension_numbers=dimension_numbers,
           preferred_element_type=preferred_element_type)
 
@@ -1904,7 +1904,7 @@ def bcoo_rev(operand, dimensions):
   """Sparse implementation of :func:`jax.lax.rev`"""
   # Check validity of dimensions via original implementation.
   _ = jax.jit(lax.rev, static_argnames=("dimensions",)).eval_shape(
-          jax.ShapeDtypeStruct(operand.shape, operand.dtype),
+          jax.ShapeDtypeStruct.like(operand),
           dimensions=dimensions)
   batch_dims = [d for d in dimensions if d < operand.n_batch]
   sparse_dims = [d for d in dimensions if operand.n_batch <= d < operand.n_batch + operand.n_sparse]
@@ -2051,7 +2051,7 @@ def bcoo_dynamic_slice(mat: BCOO, start_indices: Sequence[Any], slice_sizes: Seq
   slice_sizes = tuple(operator.index(i) for i in slice_sizes)
   # Use abstract eval to validate inputs.
   jax.jit(lax.dynamic_slice, static_argnames=("slice_sizes",)).eval_shape(
-          jax.ShapeDtypeStruct(mat.shape, mat.dtype), start_indices,
+          jax.ShapeDtypeStruct.like(mat), start_indices,
           slice_sizes=slice_sizes)
   if not isinstance(mat, BCOO):
     raise TypeError(f"bcoo_slice: input should be BCOO array, got type(mat)={type(mat)}")
@@ -2320,8 +2320,8 @@ def bcoo_gather(operand: BCOO, start_indices: Array,
   static_argnames = ("dimension_numbers", "slice_sizes", "unique_indices",
           "indices_are_sorted", "mode", "fill_value",)
   out_aval = jax.jit(lax.gather, static_argnames=static_argnames).eval_shape(
-          jax.ShapeDtypeStruct(operand.shape, operand.dtype),
-          jax.ShapeDtypeStruct(start_indices.shape, start_indices.dtype),
+          jax.ShapeDtypeStruct.like(operand),
+          jax.ShapeDtypeStruct.like(start_indices),
           **kwds)
 
   offset_dims = dimension_numbers.offset_dims
@@ -2371,8 +2371,8 @@ def bcoo_conv_general_dilated(lhs, rhs, *, window_strides, padding,
       feature_group_count=feature_group_count, batch_group_count=batch_group_count,
       precision=precision, preferred_element_type=preferred_element_type,
       out_sharding=out_sharding)
-  jaxpr = jax.make_jaxpr(func)(jax.ShapeDtypeStruct(lhs.shape, lhs.dtype),
-                               jax.ShapeDtypeStruct(rhs.shape, rhs.dtype))
+  jaxpr = jax.make_jaxpr(func)(jax.ShapeDtypeStruct.like(lhs),
+                               jax.ShapeDtypeStruct.like(rhs))
   assert isinstance(jaxpr, core.ClosedJaxpr) and len(jaxpr.eqns) == 1
   params = jaxpr.eqns[0].params
 

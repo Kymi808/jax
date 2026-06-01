@@ -376,7 +376,7 @@ class TritonPallasTest(PallasBaseTest):
           args=[x_ref[...]],
           constraints="=r,r",
           pack=2,
-          result_shape_dtypes=[jax.ShapeDtypeStruct(x_ref.shape, x_ref.dtype)],
+          result_shape_dtypes=[jax.ShapeDtypeStruct.like(x_ref)],
       )
 
     x = jnp.arange(256).astype(jnp.float16)
